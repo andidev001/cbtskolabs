@@ -46,11 +46,18 @@ class AdminUserController extends Controller
             return \Yajra\DataTables\Facades\DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('action', function ($row) {
-                    $editUrl = route('admin.user.edit', $row['id']) . '?role=' . $row['role'];
                     $deleteUrl = route('admin.user.destroy', $row['id']) . '?role=' . $row['role'];
+                    $updateUrl = route('admin.user.update', $row['id']);
 
                     $btn = '<div class="text-center text-nowrap">';
-                    $btn .= '<a href="' . $editUrl . '" class="btn btn-sm btn-primary me-1" title="Edit" data-bs-toggle="tooltip"><i class="align-middle" data-feather="edit-2"></i></a>';
+                    $btn .= '<button type="button" class="btn btn-sm btn-primary me-1 btn-edit-user" title="Edit" data-bs-toggle="tooltip" '
+                        . 'data-id="' . $row['id'] . '" '
+                        . 'data-role="' . $row['role'] . '" '
+                        . 'data-name="' . htmlspecialchars($row['name'], ENT_QUOTES) . '" '
+                        . 'data-username="' . htmlspecialchars($row['username'], ENT_QUOTES) . '" '
+                        . 'data-email="' . htmlspecialchars($row['email'] === '-' ? '' : $row['email'], ENT_QUOTES) . '" '
+                        . 'data-url="' . $updateUrl . '">'
+                        . '<i class="align-middle" data-feather="edit-2"></i></button>';
                     $btn .= '<form action="' . $deleteUrl . '" method="POST" class="d-inline">'
                         . csrf_field()
                         . method_field('DELETE')
