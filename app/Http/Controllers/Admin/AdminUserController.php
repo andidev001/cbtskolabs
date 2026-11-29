@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
+use App\Models\Pengawas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -12,21 +13,53 @@ class AdminUserController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $data = Admin::select('admins.*');
+            $admins = Admin::select('id', 'name', 'username', 'email', 'created_at')
+                ->get()
+                ->map(function ($item) {
+                    return [
+                        'id' => $item->id,
+                        'name' => $item->name,
+                        'username' => $item->username,
+                        'email' => $item->email ?: '-',
+                        'role' => 'admin',
+                        'role_label' => '<span class="badge bg-primary">Admin</span>',
+                        'sort_time' => $item->created_at ? $item->created_at->timestamp : 0,
+                    ];
+                });
+
+            $pengawas = Pengawas::select('id', 'name', 'username', 'created_at')
+                ->get()
+                ->map(function ($item) {
+                    return [
+                        'id' => $item->id,
+                        'name' => $item->name,
+                        'username' => $item->username,
+                        'email' => '-',
+                        'role' => 'pengawas',
+                        'role_label' => '<span class="badge bg-success">Pengawas</span>',
+                        'sort_time' => $item->created_at ? $item->created_at->timestamp : 0,
+                    ];
+                });
+
+            $data = $admins->concat($pengawas)->sortByDesc('sort_time')->values();
+
             return \Yajra\DataTables\Facades\DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('action', function ($row) {
-                $btn = '<div class="text-center">';
-                $btn .= '<a href="' . route('admin.user.edit', $row->id) . '" class="btn btn-sm btn-primary me-1" title="Edit" data-bs-toggle="tooltip"><i class="align-middle" data-feather="edit-2"></i></a>';
-                $btn .= '<form action="' . route('admin.user.destroy', $row->id) . '" method="POST" class="d-inline">
-                                    ' . csrf_field() . '
-                                    ' . method_field('DELETE') . '
-                                    <button type="submit" class="btn btn-sm btn-danger btn-delete"  title="Hapus"><i class="align-middle" data-feather="trash-2"></i></button>
-                                </form>';
-                $btn .= '</div>';
-                return $btn;
-            })
-                ->rawColumns(['action'])
+                    $editUrl = route('admin.user.edit', $row['id']) . '?role=' . $row['role'];
+                    $deleteUrl = route('admin.user.destroy', $row['id']) . '?role=' . $row['role'];
+
+                    $btn = '<div class="text-center text-nowrap">';
+                    $btn .= '<a href="' . $editUrl . '" class="btn btn-sm btn-primary me-1" title="Edit" data-bs-toggle="tooltip"><i class="align-middle" data-feather="edit-2"></i></a>';
+                    $btn .= '<form action="' . $deleteUrl . '" method="POST" class="d-inline">'
+                        . csrf_field()
+                        . method_field('DELETE')
+                        . '<button type="submit" class="btn btn-sm btn-danger btn-delete" title="Hapus"><i class="align-middle" data-feather="trash-2"></i></button>'
+                        . '</form>';
+                    $btn .= '</div>';
+                    return $btn;
+                })
+                ->rawColumns(['role_label', 'action'])
                 ->make(true);
         }
         return view('admin.user.index');
@@ -39,10 +72,32 @@ class AdminUserController extends Controller
 
     public function store(Request $request)
     {
+        $role = $request->input('role', 'admin');
+
+        if (!in_array($role, ['admin', 'pengawas'], true)) {
+            return back()->withInput()->with('error', 'Role user tidak valid.');
+        }
+
+        if ($role === 'pengawas') {
+            $request->validate([
+                'name' => 'required|string|max:255',
+                'username' => 'required|string|max:50|unique:pengawas,username',
+                'password' => 'required|min:6',
+            ]);
+
+            Pengawas::create([
+                'name' => $request->name,
+                'username' => $request->username,
+                'password' => Hash::make($request->password),
+            ]);
+
+            return redirect()->route('admin.user.index')->with('success', 'User Pengawas berhasil ditambahkan.');
+        }
+
         $request->validate([
             'name' => 'required|string|max:255',
-            'username' => 'required|string|max:50|unique:admins',
-            'email' => 'required|email|unique:admins',
+            'username' => 'required|string|max:50|unique:admins,username',
+            'email' => 'required|email|unique:admins,email',
             'password' => 'required|min:6',
         ]);
 
@@ -56,14 +111,45 @@ class AdminUserController extends Controller
         return redirect()->route('admin.user.index')->with('success', 'User Admin berhasil ditambahkan.');
     }
 
-    public function edit($id)
+    public function edit(Request $request, $id)
     {
-        $user = Admin::findOrFail($id);
-        return view('admin.user.edit', compact('user'));
+        $role = $request->query('role', 'admin');
+        if ($role === 'pengawas') {
+            $user = Pengawas::findOrFail($id);
+        } else {
+            $role = 'admin';
+            $user = Admin::findOrFail($id);
+        }
+
+        return view('admin.user.edit', compact('user', 'role'));
     }
 
     public function update(Request $request, $id)
     {
+        $role = $request->input('role', $request->query('role', 'admin'));
+
+        if ($role === 'pengawas') {
+            $user = Pengawas::findOrFail($id);
+            $request->validate([
+                'name' => 'required|string|max:255',
+                'username' => 'required|string|max:50|unique:pengawas,username,' . $user->id,
+                'password' => 'nullable|min:6',
+            ]);
+
+            $data = [
+                'name' => $request->name,
+                'username' => $request->username,
+            ];
+
+            if ($request->filled('password')) {
+                $data['password'] = Hash::make($request->password);
+            }
+
+            $user->update($data);
+
+            return redirect()->route('admin.user.index')->with('success', 'User Pengawas berhasil diperbarui.');
+        }
+
         $user = Admin::findOrFail($id);
         $request->validate([
             'name' => 'required|string|max:255',
@@ -87,12 +173,25 @@ class AdminUserController extends Controller
         return redirect()->route('admin.user.index')->with('success', 'User Admin berhasil diperbarui.');
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
+        $role = $request->query('role', $request->input('role', 'admin'));
+
+        if ($role === 'pengawas') {
+            $user = Pengawas::findOrFail($id);
+            $user->delete();
+            return redirect()->route('admin.user.index')->with('success', 'User Pengawas berhasil dihapus.');
+        }
+
         if (Admin::count() <= 1) {
             return back()->with('error', 'Tidak bisa menghapus user admin terakhir.');
         }
+
         $user = Admin::findOrFail($id);
+        if (auth('admin')->id() === $user->id) {
+            return back()->with('error', 'Tidak bisa menghapus akun admin yang sedang digunakan.');
+        }
+
         $user->delete();
         return redirect()->route('admin.user.index')->with('success', 'User Admin berhasil dihapus.');
     }

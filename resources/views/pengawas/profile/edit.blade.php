@@ -54,18 +54,9 @@
                     </div>
 
                     <hr>
-                    <h5 class="mb-3">Ganti Password <small class="text-muted text-sm">(Kosongkan jika tidak ingin mengubah)</small></h5>
-
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Password Baru</label>
-                            <input type="password" class="form-control @error('password') is-invalid @enderror" name="password">
-                            @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Konfirmasi Password Baru</label>
-                            <input type="password" class="form-control" name="password_confirmation">
-                        </div>
+                    <div class="alert alert-warning border-0 py-2 px-3 small mb-0" style="background-color: #fff8e1; color: #856404;">
+                        <i class="align-middle me-1" data-feather="lock" style="width: 14px; height: 14px;"></i>
+                        <strong>Keamanan Akun:</strong> Akun Pengawas tidak diperbolehkan mengubah password secara mandiri. Hubungi Administrator apabila membutuhkan reset password.
                     </div>
 
                     <div class="text-end mt-4">

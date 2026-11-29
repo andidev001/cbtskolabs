@@ -4,8 +4,6 @@ namespace App\Http\Controllers\Pengawas;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
@@ -22,18 +20,14 @@ class ProfileController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'username' => 'required|string|max:50|unique:pengawas,username,' . $user->id,
-            'password' => 'nullable|min:6|confirmed',
             'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
+        // Khusus akun Pengawas tidak diperbolehkan mengubah password secara mandiri
         $data = [
             'name' => $request->name,
             'username' => $request->username,
         ];
-
-        if ($request->filled('password')) {
-            $data['password'] = Hash::make($request->password);
-        }
 
         if ($request->hasFile('photo')) {
             // Delete old photo if exists

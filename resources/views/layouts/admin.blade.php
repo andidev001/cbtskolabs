@@ -347,7 +347,7 @@
 								<a class="sidebar-link" href="{{ route('admin.guru.index') }}"><i class="align-middle" data-feather="users"></i> <span class="align-middle">Data Guru</span></a>
 							</li>
 							<li class="sidebar-item {{ request()->routeIs('admin.user.*') ? 'active' : '' }}">
-								<a class="sidebar-link" href="{{ route('admin.user.index') }}"><i class="align-middle" data-feather="user-check"></i> <span class="align-middle">User Admin</span></a>
+								<a class="sidebar-link" href="{{ route('admin.user.index') }}"><i class="align-middle" data-feather="user-check"></i> <span class="align-middle">Data User</span></a>
 							</li>
 							<li class="sidebar-item {{ request()->routeIs('admin.religion.*') ? 'active' : '' }}">
 								<a class="sidebar-link" href="{{ route('admin.religion.index') }}"><i class="align-middle" data-feather="heart"></i> <span class="align-middle">Agama</span></a>
