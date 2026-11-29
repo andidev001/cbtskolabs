@@ -82,9 +82,18 @@
                             <strong>Perhatian Guru:</strong> Ada <span id="alert-blocked-count" class="badge bg-danger">0</span> siswa terkunci karena terdeteksi melakukan pelanggaran ujian!
                         </div>
                     </div>
-                    <button type="button" class="btn btn-sm btn-danger text-nowrap py-1 px-2 d-inline-flex align-items-center" id="btn-show-blocked">
-                        <i data-feather="eye" style="width: 13px; height: 13px;" class="me-1"></i> Lihat Siswa Terblokir
-                    </button>
+                    <div class="d-flex gap-2 align-items-center flex-shrink-0">
+                        <button type="button" class="btn btn-sm btn-danger text-nowrap py-1 px-2 d-inline-flex align-items-center" id="btn-show-blocked">
+                            <i data-feather="eye" style="width: 13px; height: 13px;" class="me-1"></i> Lihat Terblokir
+                        </button>
+                        <form id="form-finish-all-blocked" action="{{ route('guru.monitoring.force-finish-blocked', $schedule->id) }}" method="POST" class="d-inline">
+                            @csrf
+                            <input type="hidden" name="group_id" id="finish-all-group-id" value="">
+                            <button type="button" class="btn btn-sm btn-warning text-white text-nowrap py-1 px-2 d-inline-flex align-items-center" id="btn-finish-all-blocked">
+                                <i data-feather="check-circle" style="width: 13px; height: 13px;" class="me-1"></i> Selesaikan Semua Terblokir
+                            </button>
+                        </form>
+                    </div>
                 </div>
 
                 <div class="table-responsive">
@@ -225,6 +234,28 @@
             $('#statusFilter').val('blocked');
             syncActiveCard('blocked');
             table.ajax.reload(null, true);
+        });
+
+        $('#btn-finish-all-blocked').on('click', function() {
+            var blockedCount = parseInt($('#stat-blocked').text()) || 0;
+            if (blockedCount === 0) return;
+            var groupId = $('#groupFilter').val() || '';
+            $('#finish-all-group-id').val(groupId);
+            var filterText = groupId ? ' pada kelas/grup yang dipilih' : '';
+            Swal.fire({
+                title: 'Selesaikan Semua Terblokir?',
+                text: blockedCount + ' siswa yang terblokir' + filterText + ' akan dipaksa selesai ujiannya dan nilai otomatis dikalkulasi. Mereka bisa login kembali untuk ujian berikutnya.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#f59e0b',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Ya, Selesaikan Semua!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $('#form-finish-all-blocked').submit();
+                }
+            });
         });
 
         $('#btnRefresh').on('click', function() {

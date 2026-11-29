@@ -84,4 +84,9 @@ class ExamSchedule extends Model
     {
         return $this->hasOne(BeritaAcara::class);
     }
+
+    public function examResults()
+    {
+        return $this->hasMany(ExamResult::class);
+    }
 }

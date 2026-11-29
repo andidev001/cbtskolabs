@@ -27,16 +27,31 @@ class ExamMonitoringController extends Controller
             $guru = auth('guru')->user();
 
             $data = ExamSchedule::with(['examEvent', 'bankSoal'])
+                ->withCount(['examResults as blocked_count' => function ($q) {
+                    $q->where('status', 'blocked');
+                }])
                 ->whereHas('bankSoal', function ($q) use ($guru) {
                     $q->forGuru($guru);
                 })
                 ->where('is_active', true)
-                ->whereDate('start_at', '<=', now()->toDateString())
-                ->whereDate('end_at', '>=', now()->toDateString())
+                ->where(function ($q) {
+                    $q->where(function ($q2) {
+                        $q2->whereDate('start_at', '<=', now()->toDateString())
+                           ->whereDate('end_at', '>=', now()->toDateString());
+                    })->orWhereHas('examResults', function ($q3) {
+                        $q3->where('status', 'blocked');
+                    });
+                })
                 ->select('exam_schedules.*');
 
             return \Yajra\DataTables\Facades\DataTables::of($data)
                 ->addIndexColumn()
+                ->editColumn('name', function ($row) {
+                    $badge = $row->blocked_count > 0
+                        ? ' <span class="badge bg-danger ms-1">' . $row->blocked_count . ' Terblokir</span>'
+                        : '';
+                    return e($row->name) . $badge;
+                })
                 ->addColumn('event_name', function ($row) {
                 return $row->examEvent->name ?? '-';
             })
@@ -48,7 +63,7 @@ class ExamMonitoringController extends Controller
                                 <a href="' . route('guru.monitoring.show', $row->id) . '" class="btn btn-sm btn-info text-white" title="Monitoring" data-bs-toggle="tooltip"><i class="align-middle" data-feather="monitor"></i></a>
                             </div>';
             })
-                ->rawColumns(['action'])
+                ->rawColumns(['name', 'action'])
                 ->make(true);
         }
 
@@ -239,6 +254,35 @@ class ExamMonitoringController extends Controller
         }
 
         return redirect()->back()->with('error', 'Siswa sudah selesai atau belum memulai ujian.');
+    }
+
+    public function forceFinishAllBlocked(Request $request, $scheduleId)
+    {
+        $schedule = ExamSchedule::findOrFail($scheduleId);
+        $this->authorizedSchedule($schedule);
+
+        $query = ExamResult::where('exam_schedule_id', $scheduleId)
+            ->where('status', 'blocked');
+
+        if ($request->filled('group_id')) {
+            $groupId = $request->input('group_id');
+            $query->whereHas('siswa', function ($q) use ($groupId) {
+                $q->where('group_id', $groupId);
+            });
+        }
+
+        $blockedResults = $query->get();
+        if ($blockedResults->isEmpty()) {
+            return redirect()->back()->with('error', 'Tidak ada siswa berstatus terblokir pada filter yang dipilih.');
+        }
+
+        $count = 0;
+        foreach ($blockedResults as $res) {
+            ExamResult::calculateScoreAndFinish($scheduleId, $res->siswa_id);
+            $count++;
+        }
+
+        return redirect()->back()->with('success', $count . ' siswa yang terblokir berhasil dipaksa selesai dan nilainya telah dikalkulasi. Mereka kini dapat login untuk ujian berikutnya.');
     }
 
     public function resetExam($scheduleId, $siswaId)
