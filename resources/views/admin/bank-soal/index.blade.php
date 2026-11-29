@@ -101,7 +101,7 @@ $(function() {
     $('#copy-guru-select').select2({
         theme: 'bootstrap-5',
         width: '100%',
-        dropdownParent: $('#copyBankModal .modal-body'),
+        dropdownParent: $('#copyBankModal'),
         placeholder: '-- Semua Guru Mapel Ini (Umum / Admin) --',
         allowClear: true
     }).on('select2:open', function() {
@@ -216,9 +216,13 @@ $(function() {
     .card-body { padding: 0.75rem !important; }
     .table > :not(caption) > * > * { padding: 0.4rem 0.5rem !important; }
     .btn-sm { padding: 0.2rem 0.4rem; font-size: 0.8rem; }
-    body > #copyBankModal .modal-content,
-    body > #copyBankModal .modal-body {
+    #copyBankModal .modal-dialog,
+    #copyBankModal .modal-content,
+    #copyBankModal .modal-body {
         overflow: visible !important;
+    }
+    #copyBankModal .modal-footer {
+        border-top: 1px solid #dee2e6;
     }
     .select2-container--bootstrap-5.select2-container--open {
         z-index: 10080 !important;
