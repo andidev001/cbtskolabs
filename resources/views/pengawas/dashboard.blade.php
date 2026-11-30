@@ -42,25 +42,7 @@
         </div>
     </div>
     
-    <!-- Card Status Ujian -->
-    <div class="col-12 col-md-6 col-xxl-3 d-flex">
-        <div class="card flex-fill shadow-sm bg-white" style="border-left: 4px solid #6f42c1; border-radius: 8px;">
-            <div class="card-body py-4">
-                <div class="d-flex align-items-start">
-                    <div class="flex-grow-1">
-                        <h3 class="mb-2 fw-bold text-dark">Status Ujian</h3>
-                        <p class="text-muted small mb-3">Lihat dan kelola token ujian untuk diberikan kepada peserta.</p>
-                        <a href="{{ route('pengawas.exam-status.index') }}" class="btn btn-outline-primary btn-sm stretched-link" style="border-color: #6f42c1; color: #6f42c1;">Kelola Token <i data-feather="arrow-right" class="ms-1" style="width: 14px; height:14px;"></i></a>
-                    </div>
-                    <div class="d-inline-block ms-3">
-                        <div class="stat p-3 rounded text-center" style="background-color: rgba(111, 66, 193, 0.1); color: #6f42c1;">
-                            <i class="align-middle" data-feather="activity" style="width: 24px; height: 24px;"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    {{-- Card Status Ujian disembunyikan --}}
     
     <!-- Card Berita Acara -->
     <div class="col-12 col-md-6 col-xxl-3 d-flex">
