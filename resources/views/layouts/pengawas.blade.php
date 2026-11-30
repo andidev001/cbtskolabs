@@ -345,9 +345,9 @@
 							<li class="sidebar-item {{ request()->routeIs('pengawas.berita-acara.*') ? 'active' : '' }}">
 								<a class="sidebar-link" href="{{ route('pengawas.berita-acara.index') }}"><i class="align-middle" data-feather="printer"></i> <span class="align-middle">Berita Acara</span></a>
 							</li>
-							<li class="sidebar-item {{ request()->routeIs('pengawas.exam-status.*') ? 'active' : '' }}">
+							{{-- <li class="sidebar-item {{ request()->routeIs('pengawas.exam-status.*') ? 'active' : '' }}">
 								<a class="sidebar-link" href="{{ route('pengawas.exam-status.index') }}"><i class="align-middle" data-feather="activity"></i> <span class="align-middle">Status Ujian</span></a>
-							</li>
+							</li> --}}
 							<li class="sidebar-item {{ request()->routeIs('pengawas.monitoring.*') ? 'active' : '' }}">
 								<a class="sidebar-link" href="{{ route('pengawas.monitoring.index') }}"><i class="align-middle" data-feather="monitor"></i> <span class="align-middle">Monitoring Ujian</span></a>
 							</li>
