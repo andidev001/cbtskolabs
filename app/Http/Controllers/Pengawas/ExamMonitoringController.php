@@ -85,24 +85,34 @@ class ExamMonitoringController extends Controller
             foreach ($students as $student) {
                 $res = $results->get($student->id);
                 if ($res && !$res->finished_at && $res->status !== 'blocked') {
-                    $examEnd = \Carbon\Carbon::parse($schedule->end_at);
-                    
-                    $session = \App\Models\ExamSession::where('name', $student->sesi)->first();
-                    if ($session) {
-                        $sessionEnd = \Carbon\Carbon::createFromFormat('H:i:s', $session->end_time);
-                        if ($sessionEnd->lt($examEnd)) {
-                            $examEnd = $sessionEnd;
+                    try {
+                        $examEnd = \Carbon\Carbon::parse($schedule->end_at);
+                        
+                        if ($student->sesi) {
+                            $session = \App\Models\ExamSession::where('name', $student->sesi)->first();
+                            if ($session && !empty($session->end_time)) {
+                                $sessionEnd = \Carbon\Carbon::parse($session->end_time);
+                                if ($sessionEnd->lt($examEnd)) {
+                                    $examEnd = $sessionEnd;
+                                }
+                            }
                         }
-                    }
-                    
-                    $maxEnd = $res->started_at->copy()->addMinutes($schedule->duration);
-                    if ($maxEnd->lt($examEnd)) {
-                        $examEnd = $maxEnd;
-                    }
-                    
-                    if ($now->gt($examEnd)) {
-                        $newRes = \App\Models\ExamResult::calculateScoreAndFinish($schedule->id, $student->id);
-                        $results->put($student->id, $newRes);
+                        
+                        if ($res->started_at) {
+                            $maxEnd = $res->started_at->copy()->addMinutes($schedule->duration);
+                            if ($maxEnd->lt($examEnd)) {
+                                $examEnd = $maxEnd;
+                            }
+                        }
+                        
+                        if ($now->gt($examEnd)) {
+                            $newRes = \App\Models\ExamResult::calculateScoreAndFinish($schedule->id, $student->id);
+                            if ($newRes) {
+                                $results->put($student->id, $newRes);
+                            }
+                        }
+                    } catch (\Throwable $e) {
+                        \Log::warning("Auto-finish error for student {$student->id} on schedule {$schedule->id}: " . $e->getMessage());
                     }
                 }
             }

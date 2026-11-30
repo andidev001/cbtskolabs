@@ -173,6 +173,9 @@
                 data: function (d) {
                     d.group_id = $('#groupFilter').val();
                     d.status_filter = $('#statusFilter').val();
+                },
+                error: function(xhr, error, code) {
+                    console.error('DataTables Ajax Error:', error, code, xhr);
                 }
             },
             columns: [
