@@ -62,6 +62,14 @@ class ExamController extends Controller
             }
         }
 
+        // Validasi ketersediaan soal di bank soal sebelum ujian dimulai
+        $questionCount = Cache::remember("bank_soal_qcount_{$schedule->bank_soal_id}", 60, function () use ($schedule) {
+            return Question::where('bank_soal_id', $schedule->bank_soal_id)->count();
+        });
+        if ($questionCount === 0) {
+            return redirect()->route('siswa.dashboard')->with('error', 'Bank soal untuk ujian ini belum memiliki butir soal. Silakan hubungi proktor/pengawas.');
+        }
+
         // Catat waktu mulai di database jika belum ada, JANGAN update jika sudah ada
         $result = ExamResult::firstOrCreate(
             ['exam_schedule_id' => $scheduleId, 'siswa_id' => $siswa->id],
@@ -136,12 +144,20 @@ class ExamController extends Controller
             }
             session([$sessionQKey => $ids]);
         }
-        $questionIds = session($sessionQKey);
+        $questionIds = session($sessionQKey) ?: [];
         $total = count($questionIds);
 
+        if ($total === 0) {
+            session()->forget($sessionQKey);
+            return redirect()->route('siswa.dashboard')->with('error', 'Bank soal untuk ujian ini belum memiliki butir soal. Silakan hubungi proktor/pengawas.');
+        }
+
         $no = max(1, min((int)$no, $total));
-        $questionId = $questionIds[$no - 1] ?? null;
-        $rawQuestion = $questionId ? ($bankQuestions->get($questionId) ?? Question::findOrFail($questionId)) : Question::findOrFail($questionIds[0]);
+        $questionId = $questionIds[$no - 1] ?? ($questionIds[0] ?? null);
+        if (!$questionId) {
+            return redirect()->route('siswa.dashboard')->with('error', 'Soal tidak ditemukan. Silakan hubungi proktor/pengawas.');
+        }
+        $rawQuestion = $bankQuestions->get($questionId) ?? Question::findOrFail($questionId);
         $question = clone $rawQuestion;
 
         // Optimasi: Tambahkan loading="lazy" ke semua img tag di question_text
