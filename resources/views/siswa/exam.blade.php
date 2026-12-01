@@ -529,15 +529,12 @@
     <div class="header-right">
         <div class="user-info">
             <div class="name">{{ $siswa->name }}</div>
-            <a href="javascript:void(0)" onclick="confirmLogout()" class="btn btn-sm btn-danger py-0 px-2" style="font-size: 0.7rem; border-radius: 4px;">Log Out</a>
+            <span class="badge bg-warning text-dark" style="font-size: 0.68rem; border-radius: 4px;">Sedang Ujian</span>
         </div>
         <div class="user-icon">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
         </div>
     </div>
-    <form id="logout-form" action="{{ route('siswa.logout') }}" method="POST" style="display: none;">
-        @csrf
-    </form>
 </header>
 
 <div class="main-container">
@@ -1549,34 +1546,16 @@
     });
     @endif
 
-    function confirmLogout() {
+    @if(session('error'))
+    document.addEventListener('DOMContentLoaded', function() {
         Swal.fire({
-            title: 'Yakin ingin keluar?',
-            text: 'Jawaban sementara telah tersimpan otomatis.',
             icon: 'warning',
-            width: '300px',
-            padding: '1em',
-            showCancelButton: true,
-            confirmButtonText: 'Ya, Keluar',
-            cancelButtonText: 'Batal',
-            buttonsStyling: false,
-            customClass: {
-                popup: 'rounded-4 pb-3',
-                title: 'fs-6 mt-1 mb-1',
-                htmlContainer: 'small text-muted mb-2',
-                actions: 'mt-0',
-                confirmButton: 'btn btn-primary btn-sm px-3 mx-1',
-                cancelButton: 'btn btn-danger btn-sm px-3 mx-1'
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                if (typeof cheatDetectorActive !== 'undefined') {
-                    cheatDetectorActive = false;
-                }
-                document.getElementById('logout-form').submit();
-            }
+            title: 'Tidak Dapat Keluar',
+            text: @json(session('error')),
+            confirmButtonText: 'Mengerti'
         });
-    }
+    });
+    @endif
 </script>
 
 <form action="{{ route('siswa.exam.block', $schedule->id) }}" method="POST" id="antiCheatForm" style="display:none;">

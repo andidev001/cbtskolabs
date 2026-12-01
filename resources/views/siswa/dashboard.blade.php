@@ -339,8 +339,12 @@
                     <div style="font-size: 0.7rem; opacity: 0.7;">Participant</div>
                 </div>
                 <div style="width: 1px; height: 20px; background: rgba(255,255,255,0.2); margin: 0 5px;"></div>
-                <form action="{{ route('siswa.logout') }}" method="POST" id="logout-form" style="display: none;">@csrf</form>
-                <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="logout-link">Keluar</a>
+                @if(!isset($ongoingExam) || !$ongoingExam)
+                    <form action="{{ route('siswa.logout') }}" method="POST" id="logout-form" style="display: none;">@csrf</form>
+                    <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="logout-link">Keluar</a>
+                @else
+                    <span class="badge bg-warning text-dark" style="font-size: 0.72rem; border-radius: 50px; padding: 5px 10px;">Sedang Ujian</span>
+                @endif
             </div>
         </div>
     </div>
@@ -420,6 +424,20 @@
                     <div style="font-size: 1.5rem; margin-right: 15px;">❌</div>
                     <b>{{ session('error') }}</b>
                 </div>
+            </div>
+        @endif
+
+        @if(isset($ongoingExam) && $ongoingExam)
+            <div class="alert alert-warning border-0 shadow-sm rounded-4 px-4 py-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center">
+                    <div style="font-size: 1.5rem; margin-right: 15px;">⏳</div>
+                    <div>
+                        <b>Ujian sedang berlangsung!</b> Selesaikan ujian <b>{{ $ongoingExam->examSchedule->name ?? '' }}</b> terlebih dahulu sebelum keluar.
+                    </div>
+                </div>
+                <a href="{{ route('siswa.exam.show', ['schedule' => $ongoingExam->exam_schedule_id, 'no' => 1]) }}" class="btn btn-warning btn-sm fw-bold rounded-pill px-3">
+                    Lanjutkan Ujian →
+                </a>
             </div>
         @endif
 

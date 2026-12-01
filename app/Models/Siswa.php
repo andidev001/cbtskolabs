@@ -41,6 +41,23 @@ class Siswa extends Authenticatable
         return $this->belongsTo(Group::class);
     }
 
+    /**
+     * Ambil hasil ujian siswa yang masih berlangsung (belum selesai & jadwal masih aktif).
+     */
+    public function activeOngoingExamResult(): ?ExamResult
+    {
+        return ExamResult::with('examSchedule:id,name,end_at,is_active')
+            ->where('siswa_id', $this->id)
+            ->where('status', 'ongoing')
+            ->whereNull('finished_at')
+            ->whereHas('examSchedule', function ($q) {
+                $q->where('is_active', true)
+                  ->where('end_at', '>=', now());
+            })
+            ->latest('started_at')
+            ->first();
+    }
+
     protected $hidden = [
         'password',
         'remember_token',

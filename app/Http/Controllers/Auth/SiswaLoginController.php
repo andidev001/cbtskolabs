@@ -65,6 +65,15 @@ class SiswaLoginController extends Controller
     {
         $siswa = Auth::guard('siswa')->user();
         if ($siswa) {
+            // Tolak logout jika siswa masih memiliki ujian aktif yang sedang berlangsung
+            $ongoingExam = $siswa->activeOngoingExamResult();
+            if ($ongoingExam) {
+                return redirect()->route('siswa.exam.show', [
+                    'schedule' => $ongoingExam->exam_schedule_id,
+                    'no' => 1,
+                ])->with('error', 'Anda tidak dapat keluar saat ujian sedang berlangsung. Selesaikan ujian terlebih dahulu.');
+            }
+
             $siswa->update([
                 'is_logged_in' => false,
                 'session_id' => null,

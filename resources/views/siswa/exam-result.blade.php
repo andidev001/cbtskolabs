@@ -64,6 +64,16 @@
             box-shadow: 0 4px 12px rgba(26, 77, 161, 0.2);
         }
         .btn-back:hover { color: #fff; opacity: .9; transform: translateY(-1px); box-shadow: 0 6px 15px rgba(26, 77, 161, 0.3); }
+        .btn-logout {
+            display: inline-block;
+            background: #ef4444;
+            color: #fff; border: none; border-radius: 10px;
+            padding: 12px 24px; font-weight: 700; font-size: .9rem;
+            text-decoration: none; transition: all .2s; margin-top: 8px;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+            cursor: pointer;
+        }
+        .btn-logout:hover { color: #fff; opacity: .9; transform: translateY(-1px); box-shadow: 0 6px 15px rgba(239, 68, 68, 0.3); }
         p.sub { color: #64748b; font-size: .85rem; }
     </style>
 </head>
@@ -119,7 +129,15 @@
         Hasil sudah tercatat oleh sistem.
     </p>
 
-    <a href="{{ route('siswa.dashboard') }}" class="btn-back">← Kembali ke Dashboard</a>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a href="{{ route('siswa.dashboard') }}" class="btn-back">← Kembali ke Dashboard</a>
+        @if(!$siswa->activeOngoingExamResult())
+            <form action="{{ route('siswa.logout') }}" method="POST" style="display:inline;">
+                @csrf
+                <button type="submit" class="btn-logout">Keluar</button>
+            </form>
+        @endif
+    </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>

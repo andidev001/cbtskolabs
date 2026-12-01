@@ -53,7 +53,8 @@ class DashboardController extends Controller
         $upcoming = $schedules->where('status_ujian', 'upcoming');
         $ongoing = $schedules->where('status_ujian', 'ongoing');
         $finished = $schedules->whereIn('status_ujian', ['finished', 'blocked', 'expired']);
+        $ongoingExam = $siswa->activeOngoingExamResult();
 
-        return view('siswa.dashboard', compact('siswa', 'schedules', 'upcoming', 'ongoing', 'finished', 'now', 'results', 'siswaSession'));
+        return view('siswa.dashboard', compact('siswa', 'schedules', 'upcoming', 'ongoing', 'finished', 'now', 'results', 'siswaSession', 'ongoingExam'));
     }
 }
