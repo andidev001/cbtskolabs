@@ -32,9 +32,6 @@
             @else
                 <span class="badge bg-secondary px-3 py-2" style="font-size: 0.8rem;">Non-Aktif</span>
             @endif
-            <a href="{{ route('guru.exam-event.edit', $examEvent->id) }}" class="btn btn-sm btn-warning text-white ms-2" style="background-color: #f3b123; border: none;">
-                <i class="align-middle" data-feather="edit-2" style="width: 14px; height: 14px;"></i> Edit Event
-            </a>
             <a href="{{ route('guru.exam-event.index') }}" class="btn btn-sm btn-outline-secondary ms-1">
                 <i class="align-middle" data-feather="arrow-left" style="width: 14px; height: 14px;"></i> Kembali
             </a>

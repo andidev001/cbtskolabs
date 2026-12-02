@@ -22,18 +22,7 @@ class ExamEventController extends Controller
             })
                 ->addColumn('action', function ($row) {
                 $btn = '<div class="text-center">';
-                $btn .= '<a href="' . route('guru.exam-event.show', $row->id) . '" class="btn btn-sm btn-info text-white me-1" title="Detail" data-bs-toggle="tooltip"><i class="align-middle" data-feather="eye"></i></a>';
-                $btn .= '<button type="button" class="btn btn-sm btn-primary me-1 btn-edit" title="Edit" data-bs-toggle="tooltip" 
-                    data-id="' . $row->id . '"
-                    data-name="' . htmlspecialchars($row->name, ENT_QUOTES) . '"
-                    data-description="' . htmlspecialchars($row->description, ENT_QUOTES) . '"
-                    data-is_active="' . $row->is_active . '"
-                ><i class="align-middle" data-feather="edit-2"></i></button>';
-                $btn .= '<form action="' . route('guru.exam-event.destroy', $row->id) . '" method="POST" class="d-inline">
-                                    ' . csrf_field() . '
-                                    ' . method_field('DELETE') . '
-                                    <button type="submit" class="btn btn-sm btn-danger btn-delete"  title="Hapus"><i class="align-middle" data-feather="trash-2"></i></button>
-                                </form>';
+                $btn .= '<a href="' . route('guru.exam-event.show', $row->id) . '" class="btn btn-sm btn-info text-white" title="Detail" data-bs-toggle="tooltip"><i class="align-middle" data-feather="eye"></i></a>';
                 $btn .= '</div>';
                 return $btn;
             })
@@ -66,32 +55,16 @@ class ExamEventController extends Controller
 
     public function edit(string $id)
     {
-        $examEvent = ExamEvent::findOrFail($id);
-        return view('guru.exam-event.edit', compact('examEvent'));
+        return redirect()->route('guru.exam-event.index')->with('error', 'Hanya Admin yang dapat mengubah event ujian.');
     }
 
     public function update(Request $request, string $id)
     {
-        $examEvent = ExamEvent::findOrFail($id);
-
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'is_active' => 'boolean'
-        ]);
-
-        $data = $request->all();
-        $data['is_active'] = $request->has('is_active') ? 1 : 0;
-
-        $examEvent->update($data);
-
-        return redirect()->route('guru.exam-event.index')->with('success', 'Event ujian berhasil diperbarui.');
+        return redirect()->route('guru.exam-event.index')->with('error', 'Hanya Admin yang dapat mengubah event ujian.');
     }
 
     public function destroy(string $id)
     {
-        $examEvent = ExamEvent::findOrFail($id);
-        $examEvent->delete();
-        return redirect()->route('guru.exam-event.index')->with('success', 'Event ujian berhasil dihapus.');
+        return redirect()->route('guru.exam-event.index')->with('error', 'Hanya Admin yang dapat menghapus event ujian.');
     }
 }
