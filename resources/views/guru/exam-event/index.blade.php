@@ -12,16 +12,12 @@
     </nav>
 </div>
 
-<div class="mb-3">
-    <button type="button" class="btn btn-primary" style="background-color: #3b31c1;" data-bs-toggle="modal" data-bs-target="#createModal">
-        Tambah event ujian
-    </button>
-</div>
+{{-- Tombol tambah event ujian disembunyikan (hanya Admin yang dapat menambah event) --}}
 
 <div class="card shadow-sm border-0">
     <div class="card-body pt-4">
         <h4 class="mb-1"><strong>Manage event ujian</strong></h4>
-        <p class="text-muted small mb-4">Buat Edit Hapus event ujian</p>
+        <p class="text-muted small mb-4">Kelola event ujian</p>
 
         <div class="table-responsive">
             <table class="table table-bordered table-hover mb-0 w-100" id="event-table">
@@ -40,34 +36,7 @@
     </div>
 </div>
 
-<!-- Modal Tambah Event -->
-<div class="modal fade" id="createModal" tabindex="-1" aria-labelledby="createModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content border-0 shadow">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title" id="createModalLabel">Tambah Event Ujian</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <form action="{{ route('guru.exam-event.store') }}" method="POST">
-                    @csrf
-                    <div class="mb-3">
-                        <label class="form-label text-muted small fw-bold">Nama Event Ujian</label>
-                        <input type="text" name="name" class="form-control" placeholder="Contoh: Ujian Tengah Semester Ganjil 2023" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label text-muted small fw-bold">Deskripsi (Opsional)</label>
-                        <textarea name="description" class="form-control" rows="3" placeholder="Keterangan singkat tentang event ujian ini..."></textarea>
-                    </div>
-                    <div class="d-flex justify-content-end">
-                        <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-primary" style="background-color: #3b31c1; border: none;">Simpan</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+{{-- Modal Tambah Event disembunyikan (hanya Admin yang dapat menambah event) --}}
 
 <!-- Modal Edit Event -->
 <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
@@ -108,7 +77,6 @@
 @push('scripts')
 <script>
 $(function() {
-    document.body.appendChild(document.getElementById('createModal'));
     document.body.appendChild(document.getElementById('editModal'));
 
     $('#event-table').DataTable({

@@ -56,23 +56,12 @@ class ExamEventController extends Controller
 
     public function create()
     {
-        return view('guru.exam-event.create');
+        return redirect()->route('guru.exam-event.index')->with('error', 'Hanya Admin yang dapat menambahkan event ujian.');
     }
 
     public function store(Request $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-        ]);
-
-        ExamEvent::create([
-            'name' => $request->name,
-            'description' => $request->description,
-            'is_active' => true,
-        ]);
-
-        return redirect()->route('guru.exam-event.index')->with('success', 'Event ujian berhasil dibuat.');
+        return redirect()->route('guru.exam-event.index')->with('error', 'Hanya Admin yang dapat menambahkan event ujian.');
     }
 
     public function edit(string $id)
