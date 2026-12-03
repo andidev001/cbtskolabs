@@ -23,6 +23,11 @@
                         </p>
                     </div>
                     <div class="col-md-6 text-end">
+                        @if($bankSoal->questions->count() > 0)
+                            <a href="{{ route('admin.bank-soal.export-word', $bankSoal->id) }}" class="btn btn-primary btn-sm me-1">
+                                <i class="align-middle" data-feather="download"></i> Download Word
+                            </a>
+                        @endif
                         <div class="btn-group">
                             <button class="btn btn-success btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
                                 <i class="align-middle" data-feather="plus"></i> Tambah Soal

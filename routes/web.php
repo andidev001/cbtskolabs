@@ -153,6 +153,7 @@ Route::prefix('admin')->group(function () {
                 'destroy' => 'admin.bank-soal.destroy',
             ]);
             Route::get('bank-soal/{id}/show', [BankSoalController::class , 'show'])->name('admin.bank-soal.show');
+            Route::get('bank-soal/{id}/export-word', [BankSoalController::class , 'exportWord'])->name('admin.bank-soal.export-word');
             Route::post('bank-soal/{id}/duplicate', [BankSoalController::class , 'duplicate'])->name('admin.bank-soal.duplicate');
             Route::patch('bank-soal/{id}/toggle-status', [BankSoalController::class , 'toggleStatus'])->name('admin.bank-soal.toggle-status');
             Route::get('bank-soal/{bankSoal}/import-word', [BankSoalController::class , 'importWord'])->name('admin.bank-soal.import-word');
@@ -244,6 +245,7 @@ Route::prefix('guru')->group(function () {
                 'destroy' => 'guru.bank-soal.destroy',
             ]);
             Route::get('bank-soal/{id}/show', [GuruBankSoalController::class , 'show'])->name('guru.bank-soal.show');
+            Route::get('bank-soal/{id}/export-word', [GuruBankSoalController::class , 'exportWord'])->name('guru.bank-soal.export-word');
             Route::get('bank-soal/download-template-word', [GuruBankSoalController::class , 'downloadTemplateWord'])->name('guru.bank-soal.download-template-word');
             Route::get('bank-soal/{bankSoal}/import-word', [GuruBankSoalController::class , 'importWord'])->name('guru.bank-soal.import-word');
             Route::post('bank-soal/{bankSoal}/process-import-word', [GuruBankSoalController::class , 'processImportWord'])->name('guru.bank-soal.process-import-word');

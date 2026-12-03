@@ -36,6 +36,7 @@ class BankSoalController extends Controller
                 ->addColumn('action', function ($row) {
                 $btn = '<div class="text-center text-nowrap">';
                 $btn .= '<a href="' . route('admin.bank-soal.show', $row->id) . '" class="btn btn-sm btn-info text-white me-1"><i class="align-middle" data-feather="plus"></i> Soal</a>';
+                $btn .= '<a href="' . route('admin.bank-soal.export-word', $row->id) . '" class="btn btn-sm btn-success text-white me-1" title="Download Soal (Word)" data-bs-toggle="tooltip"><i class="align-middle" data-feather="download"></i></a>';
                 $btn .= '<button type="button" class="btn btn-sm btn-warning text-white me-1 btn-copy-bank" title="Salin ke Guru Lain" data-bs-toggle="tooltip" '
                     . 'data-id="' . $row->id . '" '
                     . 'data-code="' . htmlspecialchars($row->code, ENT_QUOTES) . '" '
@@ -653,6 +654,20 @@ class BankSoalController extends Controller
         $objWriter->save($tempFile);
 
         return response()->download($tempFile, 'template_impor_soal.docx')->deleteFileAfterSend(true);
+    }
+
+    public function exportWord(string $id)
+    {
+        $bankSoal = BankSoal::with(['subject', 'guru', 'questions'])->findOrFail($id);
+
+        if ($bankSoal->questions->isEmpty()) {
+            return back()->with('error', 'Bank soal ini belum memiliki butir soal untuk diunduh.');
+        }
+
+        $exporter = new \App\Services\BankSoalWordExporter();
+        $result = $exporter->generate($bankSoal);
+
+        return response()->download($result['path'], $result['filename'])->deleteFileAfterSend(true);
     }
 
     public function destroy(string $id)
