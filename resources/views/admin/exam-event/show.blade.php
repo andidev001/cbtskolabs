@@ -75,16 +75,16 @@
                         <td class="text-center align-middle ps-3">{{ $loop->iteration }}</td>
                         <td class="align-middle">
                             <span class="badge bg-info text-dark">{{ $schedule->bankSoal->code ?? '-' }}</span>
-                            <small class="ms-1 text-muted">{{ $schedule->bankSoal->name }}</small>
+                            <small class="ms-1 text-muted">{{ $schedule->bankSoal->name ?? '-' }}</small>
                         </td>
                         <td class="align-middle fw-bold">{{ $schedule->name }}</td>
                         <td class="align-middle small">
                             <i class="align-middle me-1 text-muted" data-feather="play-circle" style="width: 12px; height: 12px;"></i>
-                            {{ $schedule->start_at->format('d/m/Y H:i') }}
+                            {{ $schedule->start_at ? $schedule->start_at->format('d/m/Y H:i') : '-' }}
                         </td>
                         <td class="align-middle small">
                             <i class="align-middle me-1 text-muted" data-feather="stop-circle" style="width: 12px; height: 12px;"></i>
-                            {{ $schedule->end_at->format('d/m/Y H:i') }}
+                            {{ $schedule->end_at ? $schedule->end_at->format('d/m/Y H:i') : '-' }}
                         </td>
                         <td class="text-center align-middle">
                             <span class="badge bg-secondary">{{ $schedule->duration }} mnt</span>

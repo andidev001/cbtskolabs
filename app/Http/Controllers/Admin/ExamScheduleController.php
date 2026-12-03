@@ -31,7 +31,9 @@ class ExamScheduleController extends Controller
                 return $row->is_active ? '<span class="badge bg-success">Aktif</span>' : '<span class="badge bg-danger">Non-Aktif</span>';
             })
                 ->addColumn('timing', function ($row) {
-                return '<small>' . $row->start_at->format('d/m/Y H:i') . '</small><br><small>' . $row->end_at->format('d/m/Y H:i') . '</small>';
+                $start = $row->start_at ? $row->start_at->format('d/m/Y H:i') : '-';
+                $end = $row->end_at ? $row->end_at->format('d/m/Y H:i') : '-';
+                return '<small>' . $start . '</small><br><small>' . $end . '</small>';
             })
                 ->addColumn('action', function ($row) {
                 $btn = '<div class="d-flex gap-1 justify-content-center">';
@@ -43,8 +45,8 @@ class ExamScheduleController extends Controller
                     data-exam_event_id="' . $row->exam_event_id . '"
                     data-bank_soal_id="' . $row->bank_soal_id . '"
                     data-name="' . htmlspecialchars($row->name, ENT_QUOTES) . '"
-                    data-start_at="' . $row->start_at->format('Y-m-d\TH:i') . '"
-                    data-end_at="' . $row->end_at->format('Y-m-d\TH:i') . '"
+                    data-start_at="' . ($row->start_at ? $row->start_at->format('Y-m-d\TH:i') : '') . '"
+                    data-end_at="' . ($row->end_at ? $row->end_at->format('Y-m-d\TH:i') : '') . '"
                     data-duration="' . $row->duration . '"
                     data-is_active="' . $row->is_active . '"
                     data-randomize_questions="' . ($row->randomize_questions ? '1' : '0') . '"

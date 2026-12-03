@@ -8,7 +8,9 @@
         <ol class="breadcrumb mb-0">
             <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Home</a></li>
             <li class="breadcrumb-item"><a href="{{ route('admin.exam-event.index') }}">Event Ujian</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('admin.exam-event.show', $schedule->examEvent->id) }}">{{ $schedule->examEvent->name }}</a></li>
+            @if($schedule->examEvent)
+                <li class="breadcrumb-item"><a href="{{ route('admin.exam-event.show', $schedule->examEvent->id) }}">{{ $schedule->examEvent->name }}</a></li>
+            @endif
             <li class="breadcrumb-item active">Peserta: {{ $schedule->name }}</li>
         </ol>
     </nav>
@@ -21,9 +23,9 @@
             <div class="col">
                 <h5 class="fw-bold mb-1">{{ $schedule->name }}</h5>
                 <div class="d-flex gap-3 flex-wrap">
-                    <span class="small text-muted"><i data-feather="calendar" class="me-1" style="width:13px;height:13px;"></i>{{ $schedule->examEvent->name }}</span>
-                    <span class="small text-muted"><i data-feather="database" class="me-1" style="width:13px;height:13px;"></i>{{ $schedule->bankSoal->name }}</span>
-                    <span class="small text-muted"><i data-feather="play-circle" class="me-1" style="width:13px;height:13px;"></i>{{ $schedule->start_at->format('d/m/Y H:i') }}</span>
+                    <span class="small text-muted"><i data-feather="calendar" class="me-1" style="width:13px;height:13px;"></i>{{ $schedule->examEvent->name ?? '-' }}</span>
+                    <span class="small text-muted"><i data-feather="database" class="me-1" style="width:13px;height:13px;"></i>{{ $schedule->bankSoal->name ?? '-' }}</span>
+                    <span class="small text-muted"><i data-feather="play-circle" class="me-1" style="width:13px;height:13px;"></i>{{ $schedule->start_at ? $schedule->start_at->format('d/m/Y H:i') : '-' }}</span>
                     <span class="small text-muted"><i data-feather="clock" class="me-1" style="width:13px;height:13px;"></i>{{ $schedule->duration }} menit</span>
                 </div>
             </div>
@@ -141,9 +143,26 @@ $(function() {
         ],
         language: {
             url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/id.json'
+        },
+        drawCallback: function() {
+            if (typeof feather !== 'undefined') {
+                feather.replace();
+            }
         }
     });
 });
+
+function updateCard(groupId) {
+    const cb = document.getElementById('group' + groupId);
+    const card = document.getElementById('group-card-' + groupId);
+    if (cb && card) {
+        if (cb.checked) {
+            card.classList.add('border-primary', 'bg-light');
+        } else {
+            card.classList.remove('border-primary', 'bg-light');
+        }
+    }
+}
 </script>
 @endpush
 
@@ -156,15 +175,4 @@ $(function() {
     .table tbody td { font-size: 0.85rem; vertical-align: middle; }
     .form-check.border-primary { border-color: #3b31c1 !important; }
 </style>
-<script>
-    function updateCard(groupId) {
-        const cb = document.getElementById('group' + groupId);
-        const card = document.getElementById('group-card-' + groupId);
-        if (cb.checked) {
-            card.classList.add('border-primary', 'bg-light');
-        } else {
-            card.classList.remove('border-primary', 'bg-light');
-        }
-    }
-</script>
 @endsection

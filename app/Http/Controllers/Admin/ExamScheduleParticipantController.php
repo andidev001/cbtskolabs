@@ -19,9 +19,11 @@ class ExamScheduleParticipantController extends Controller
         $assignedGroupIds = $schedule->groups->pluck('id')->toArray();
 
         if ($request->ajax()) {
-            $data = Siswa::whereIn('group_id', $assignedGroupIds)
-                ->with(['group', 'jurusan'])
-                ->select('siswas.*');
+            $data = empty($assignedGroupIds)
+                ? Siswa::whereRaw('1 = 0')->select('siswas.*')
+                : Siswa::whereIn('group_id', $assignedGroupIds)
+                    ->with(['group', 'jurusan'])
+                    ->select('siswas.*');
 
             return \Yajra\DataTables\Facades\DataTables::of($data)
                 ->addIndexColumn()
@@ -30,7 +32,7 @@ class ExamScheduleParticipantController extends Controller
                 ->make(true);
         }
 
-        $allGroups = Group::withCount('siswas')->get();
+        $allGroups = Group::withCount('siswas')->orderBy('name')->get();
 
         return view('admin.exam-schedule.participants', compact('schedule', 'allGroups', 'assignedGroupIds'));
     }
@@ -44,6 +46,7 @@ class ExamScheduleParticipantController extends Controller
 
         $groupIds = $request->input('group_ids', []);
         $schedule->groups()->sync($groupIds);
+        \Illuminate\Support\Facades\Cache::forget("sched_groups_{$scheduleId}");
 
         return redirect()
             ->route('admin.exam-schedule.participants', $scheduleId)
